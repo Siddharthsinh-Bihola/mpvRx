@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - test-debug-apk
+      - test-tree-back
   workflow_dispatch:
 
 permissions:

@@ -6347,6 +6347,12 @@ class PlayerActivity :
     state: PlaybackStateEntity?,
     loadGeneration: Long,
   ) {
+    ResumeDebugLog.log(
+      applicationContext,
+      "RESTORE gen=$loadGeneration savedPos=${state?.lastPosition} audioOnly=${viewModel.isAudioOnly.value} " +
+        "knownAudio=${isCurrentMediaKnownAudio()} mode=${playerPreferences.resumePlaybackMode.get()} " +
+        "savePosOnQuit=${playerPreferences.savePositionOnQuit.get()}",
+    )
     if (state == null || viewModel.isAudioOnly.value || isCurrentMediaKnownAudio()) return
 
     val resumeMode = playerPreferences.resumePlaybackMode.get()

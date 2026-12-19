@@ -2345,6 +2345,7 @@ object PlaybackSession : MPVLib.EventObserver {
           if (FongMiMpv.isBuildSupported && resolvedItem.isIsoWithoutIsoUri(playableUri)) add("force-iso=yes")
         }.joinToString(",")
       PlaybackPerformanceTrace.mark("LOADFILE_SENT", "generation=$generation")
+      ResumeDebugLog.log(applicationContext, "LOADFILE gen=$generation uri=$playableUri options=$loadOptions")
       MPVLib.command("loadfile", playableUri, "replace", "-1", loadOptions)
       propBoolean.emit("pause", holdForPositionRestore || desiredPaused)
       generation
@@ -2433,6 +2434,9 @@ object PlaybackSession : MPVLib.EventObserver {
     if (MpvConfigOverridePolicy.shouldSuppress(command)) return
     withCore(Unit) {
       val preparedCommand = prepareSeekCommandLocked(command)
+      if (preparedCommand.firstOrNull() == "seek") {
+        ResumeDebugLog.log(applicationContext, "COMMAND ${preparedCommand.joinToString(" ")}")
+      }
       if (handleAmbientShaderCommandLocked(preparedCommand)) return@withCore
       MPVLib.command(*preparedCommand)
     }
@@ -2457,6 +2461,9 @@ object PlaybackSession : MPVLib.EventObserver {
       if (!initialized || _state.value.generation != expectedGeneration || !isCurrent()) return@withLock false
       if (MpvConfigOverridePolicy.shouldSuppress(command)) return@withLock true
       val preparedCommand = prepareSeekCommandLocked(command)
+      if (preparedCommand.firstOrNull() == "seek" || preparedCommand.getOrNull(1) == "time-pos") {
+        ResumeDebugLog.log(applicationContext, "COMMAND(gen=$expectedGeneration) ${preparedCommand.joinToString(" ")}")
+      }
       if (!handleAmbientShaderCommandLocked(preparedCommand)) MPVLib.command(*preparedCommand)
       true
     }
@@ -2858,6 +2865,7 @@ object PlaybackSession : MPVLib.EventObserver {
       }
       when (property) {
         "time-pos" -> {
+          ResumeDebugLog.log(applicationContext, "SET time-pos=$value")
           rememberEofSeekLocked(value, listOf("absolute"))
           MPVLib.setPropertyDouble(property, value)
         }
@@ -3701,6 +3709,7 @@ object PlaybackSession : MPVLib.EventObserver {
     value: Long,
   ) {
     // The player observes time-pos in whole seconds; see the Double overload.
+    if (property == "time-pos") ResumeDebugLog.logPosition(applicationContext, value)
     if (property == "time-pos" && seekWaitsOnlyForDecoder) refreshBufferingState()
     if (shouldSuppressTimelineUpdate(property)) {
       propLong.emit(property, null)
@@ -3771,6 +3780,7 @@ object PlaybackSession : MPVLib.EventObserver {
     eventId: Int,
     data: MPVNode,
   ) {
+    ResumeDebugLog.log(applicationContext, "EVENT id=$eventId (6=START_FILE 7=END_FILE 8=FILE_LOADED 21=PLAYBACK_RESTART) data=$data")
     val shutdownObservers = if (eventId == MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN) observerSnapshot() else null
     val shouldForward =
       nativeLock.withLock {

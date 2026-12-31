@@ -27,6 +27,9 @@ jobs:
       - name: Install compile SDK
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"'
 
+      - name: Install Rust Android targets
+        run: rustup target add aarch64-linux-android thumbv7neon-linux-androideabi i686-linux-android x86_64-linux-android
+
       - run: chmod +x ./gradlew
 
       - name: Build debug APKs

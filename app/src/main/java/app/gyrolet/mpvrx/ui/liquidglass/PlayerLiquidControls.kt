@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,8 +37,10 @@ object PlayerLiquidTokens {
   val selectedContentColor: Color
     @Composable get() = LiquidControlColors.accent
 
+  /** Light, see-through tint: the thin default let dark scenes and black bars turn the glass near-black. */
   val surfaceColor: Color
-    @Composable get() = LiquidControlColors.surface
+    @Composable get() =
+      MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = PlayerButtonAlpha.PLAYER_GLASS_CONTAINER)
 }
 
 @Composable

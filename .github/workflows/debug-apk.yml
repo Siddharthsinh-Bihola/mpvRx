@@ -3,7 +3,7 @@ name: Debug APK (test)
 on:
   push:
     branches:
-      - test-debug-apk2
+      - test-glass-tint
   workflow_dispatch:
 
 permissions:

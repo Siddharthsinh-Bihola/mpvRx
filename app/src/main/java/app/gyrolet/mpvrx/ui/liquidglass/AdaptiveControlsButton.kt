@@ -195,7 +195,10 @@ fun AdaptiveControlsContainer(
   val resolvedSurface =
     if (liquidGlassEnabled) {
       // Below the default level the whole glass layer fades instead (glassLayerAlpha).
-      val base = surfaceColor.takeUnless { it == Color.Unspecified } ?: PlayerLiquidTokens.surfaceColor
+      val base =
+        surfaceColor.takeUnless { it == Color.Unspecified }
+          // Light, see-through tint: the thin default let dark scenes and black bars turn the glass near-black.
+          ?: MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = PlayerButtonAlpha.PLAYER_GLASS_CONTAINER)
       base.copy(alpha = PlayerButtonAlpha.glassTint(base.alpha, backgroundLevel))
     } else {
       surfaceColor.takeUnless { it == Color.Unspecified }?.asPlayerButtonBackground()

@@ -22,6 +22,7 @@ internal object PlayerButtonAlpha {
   const val BORDER = 0.4f
   const val DISABLED_CONTENT = 0.38f
   const val GLASS_CONTAINER = 0.32f
+  const val PLAYER_GLASS_CONTAINER = 0.62f
   const val SELECTED_GLASS_CONTAINER = 0.22f
 
   /** The background-opacity setting's default: every surface keeps its designed alpha. */
